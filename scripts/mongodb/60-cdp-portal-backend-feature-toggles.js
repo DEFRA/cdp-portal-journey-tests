@@ -47,7 +47,7 @@ db.featuretoggles.updateOne(
     $setOnInsert: {
       _id: 'servicenow-down',
       name: 'Show ServiceNow down notice (infra-dev and prod deployments)',
-      url: '',
+      url: 'not-used',
       active: false
     }
   },
