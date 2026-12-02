@@ -231,6 +231,11 @@ Resources:
     Properties:
       BucketName: "cdp-infra-dev-imports"
 
+  TestResultsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: "cdp-infra-dev-test-results"
+
   # --- DynamoDB ---
   SessionTable:
     Type: AWS::DynamoDB::Table
