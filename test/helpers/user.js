@@ -6,34 +6,35 @@ import LinkComponent from 'components/link.component'
 import LoginStubPage from 'page-objects/login-stub.page'
 
 /**
- * Helper to create a user. Contains no expectations
+ * Helper to create a user. Contains no expectations.
  * @param {string} searchTerm
  * @returns {Promise<void>}
  */
-async function createUser(searchTerm) {
+export async function createUser(searchTerm) {
   await LoginStubPage.loginAsAdmin()
 
   await AdminPage.open('/users/create')
 
   // AAD user
-  await FormComponent.inputLabel('AAD users name or email').click()
+  await FormComponent.inputLabel("AAD user's name or email").click()
   await browser.keys(searchTerm)
   await FormComponent.inputLabel(searchTerm).click()
-  await FormComponent.submitButton('Next').click()
 
   // GitHub user
-  await FormComponent.inputLabel('GitHub username').click()
+  await FormComponent.inputLabel('GitHub username (optional)').click()
   await browser.keys(searchTerm)
   await FormComponent.inputLabel(searchTerm).click()
-  await FormComponent.submitButton('Next').click()
 
-  // Create
+  // Add user to the pending list
+  await FormComponent.submitButton('Add user').click()
+
+  // Create user from summary
   await FormComponent.submitButton('Create').click()
 
   await LoginStubPage.logOut()
 }
 
-async function deleteUser(username) {
+export async function deleteUser(username) {
   await LoginStubPage.loginAsAdmin()
 
   await AdminPage.open('/users')
@@ -45,5 +46,3 @@ async function deleteUser(username) {
 
   await LoginStubPage.logOut()
 }
-
-export { createUser, deleteUser }

@@ -7,12 +7,11 @@ import UsersPage from 'page-objects/users.page'
 import FormComponent from 'components/form.component'
 import LinkComponent from 'components/link.component'
 import EntityTableComponent from 'components/entity-table.component'
-import GovUkSummaryListComponent from 'components/govuk-summary-list.component'
 import LoginStubPage from 'page-objects/login-stub.page'
 import AdminTeamPage from 'page-objects/admin-team.page'
 import SplitPaneComponent from 'components/split-pane.component.js'
-
 import TabsComponent from 'components/tabs.component.js'
+
 const mockUserName = 'A Stub'
 
 async function onTheAdminUsersPage() {
@@ -32,6 +31,15 @@ async function onTheAdminPlatformTeamPage() {
   await expect(await PageHeadingComponent.caption('Team')).toExist()
 }
 
+async function onTheCreateUsersPage() {
+  await expect(browser).toHaveTitle(
+    'Create users | Core Delivery Platform - Portal'
+  )
+  await expect(await AdminPage.navIsActive()).toBe(true)
+  await expect(await UsersPage.subNavIsActive()).toBe(true)
+  await expect(await PageHeadingComponent.title('Create users')).toExist()
+}
+
 async function onTheUsersPage(userName = mockUserName) {
   await expect(browser).toHaveTitle(
     `${userName} | Core Delivery Platform - Portal`
@@ -46,7 +54,7 @@ describe('Admin Users', () => {
   describe('When logged in as admin', () => {
     before(async () => {
       await LoginStubPage.loginAsAdmin()
-      await AdminPage.open()
+      await AdminPage.open('/users')
     })
 
     after(async () => {
@@ -54,86 +62,90 @@ describe('Admin Users', () => {
     })
 
     describe('When creating a new user', () => {
-      it('Should be on the "Admin Users" list page', async () => {
+      it('Should be on the Admin Users list page', async () => {
         await onTheAdminUsersPage()
       })
 
       it('Should be able to go to the Create user flow', async () => {
-        await PageHeadingComponent.cta('Create new user').click()
+        await PageHeadingComponent.cta('Create new users').click()
 
         await expect(browser).toHaveTitle(
-          'Find DEFRA user | Core Delivery Platform - Portal'
+          'Add a user | Core Delivery Platform - Portal'
         )
         await expect(await AdminPage.navIsActive()).toBe(true)
         await expect(await UsersPage.subNavIsActive()).toBe(true)
-        await expect(await PageHeadingComponent.title('DEFRA user')).toExist()
-        await expect(await PageHeadingComponent.caption('Find')).toExist()
+        await expect(await PageHeadingComponent.title('Add a user')).toExist()
       })
 
-      it('Should be able to find DEFRA AAD user', async () => {
-        await FormComponent.inputLabel('AAD users name or email').click()
+      it('Should be able to find DEFRA AAD user and GitHub user', async () => {
+        await FormComponent.inputLabel("AAD user's name or email").click()
         await browser.keys('test')
 
         const aadUserSearchResult = FormComponent.inputLabel(
           'A Stub - a.stub@test.co'
         )
+
         await expect(aadUserSearchResult).toExist()
         await aadUserSearchResult.click()
 
-        await FormComponent.submitButton('Next').click()
-      })
-
-      it('Should be on the Find GitHub user page', async () => {
-        await expect(browser).toHaveTitle(
-          'Find Defra GitHub User | Core Delivery Platform - Portal'
-        )
-        await expect(await AdminPage.navIsActive()).toBe(true)
-        await expect(await UsersPage.subNavIsActive()).toBe(true)
-        await expect(
-          await PageHeadingComponent.title('DEFRA GitHub User')
-        ).toExist()
-        await expect(await PageHeadingComponent.caption('Find')).toExist()
-      })
-
-      it('Should be able to find GitHub user', async () => {
-        await FormComponent.inputLabel('GitHub username').click()
+        await FormComponent.inputLabel('GitHub username (optional)').click()
         await browser.keys('test')
 
-        const githubSearchResult = await FormComponent.inputLabel(
+        const githubSearchResult = FormComponent.inputLabel(
           '@cdp-test-441241 - Test Testing'
         )
+
         await expect(githubSearchResult).toExist()
         await githubSearchResult.click()
-        await FormComponent.submitButton('Next').click()
+
+        await FormComponent.submitButton('Add user').click()
       })
 
-      it('Should be on the User Summary page', async () => {
+      it('Should be on the Create users summary page', async () => {
+        await onTheCreateUsersPage()
+      })
+
+      it('Should be able to select teams for all users', async () => {
+        await LinkComponent.link('add-teams', 'Add teams').click()
+
         await expect(browser).toHaveTitle(
-          'Create User Summary | Core Delivery Platform - Portal'
+          'Add teams | Core Delivery Platform - Portal'
         )
-        await expect(await AdminPage.navIsActive()).toBe(true)
-        await expect(await UsersPage.subNavIsActive()).toBe(true)
-        await expect(
-          PageHeadingComponent.caption('Create User Summary')
-        ).toExist()
-        await expect(await PageHeadingComponent.title(mockUserName)).toExist()
+        await expect(await PageHeadingComponent.title('Add teams')).toExist()
+
+        await FormComponent.inputLabel('Search teams').click()
+        await browser.keys('Platform')
+
+        const platformTeam = FormComponent.inputLabel('Platform')
+
+        await expect(platformTeam).toExist()
+        await platformTeam.click()
+
+        await FormComponent.submitButton('Save teams').click()
+
+        await onTheCreateUsersPage()
       })
 
-      it('User Summary page Should contain expected details', async () => {
-        await expect(
-          await GovUkSummaryListComponent.row('aad-user-email')
-        ).toHaveText('a.stub@test.co')
-        await expect(
-          await GovUkSummaryListComponent.row('aad-user-name')
-        ).toHaveText(mockUserName)
-        await expect(
-          await GovUkSummaryListComponent.row('github-user')
-        ).toHaveText('@cdp-test-441241')
+      it('Should show the selected user and team on the summary page', async () => {
+        const summaryTables = await browser.$$('.govuk-table')
 
+        await expect(summaryTables).toBeElementsArrayOfSize(2)
+
+        const usersTableText = await summaryTables[0].getText()
+        const teamsTableText = await summaryTables[1].getText()
+
+        expect(usersTableText).toContain(mockUserName)
+        expect(usersTableText).toContain('a.stub@test.co')
+        expect(usersTableText).toContain('@cdp-test-441241')
+
+        expect(teamsTableText).toContain('Platform')
+      })
+
+      it('Should create the user and add them to the selected team', async () => {
         await FormComponent.submitButton('Create').click()
       })
 
-      it('Should be redirected to the "Admin Users" page', async () => {
+      it('Should be redirected to the Admin Users page', async () => {
         await onTheAdminUsersPage()
 
         await expect(EntityTableComponent.content('A Stub')).toExist()
@@ -142,13 +154,13 @@ describe('Admin Users', () => {
       })
     })
 
-    describe('When adding and removing a user from the Platform team', () => {
-      it('Should be able to navigate to the "Admin Teams" page', async () => {
+    describe('When viewing and removing a user from the Platform team', () => {
+      it('Should be able to navigate to the Admin Teams page', async () => {
         await expect(await AdminPage.navIsActive()).toBe(true)
         await LinkComponent.link('app-subnav-link-teams', 'Teams').click()
       })
 
-      it('Should be on the "Admin Teams" list page', async () => {
+      it('Should be on the Admin Teams list page', async () => {
         await expect(browser).toHaveTitle(
           'Teams | Core Delivery Platform - Portal'
         )
@@ -165,46 +177,17 @@ describe('Admin Users', () => {
         await onTheAdminPlatformTeamPage()
       })
 
-      it('Should be able to add a user to the team', async () => {
-        await LinkComponent.link(
-          'admin-add-team-member',
-          'Add member to team'
-        ).click()
-
-        await expect(browser).toHaveTitle(
-          'Add Team Member | Core Delivery Platform - Portal'
-        )
-        await expect(await AdminPage.navIsActive()).toBe(true)
-        await expect(await AdminTeamPage.subNavIsActive()).toBe(true)
-        await expect(await PageHeadingComponent.title('Platform')).toExist()
-        await expect(
-          PageHeadingComponent.caption('Add Member to Team')
-        ).toExist()
-      })
-
-      it('Should be able to find CDP user', async () => {
-        await FormComponent.inputLabel('CDP users name or email').click()
-        await browser.keys('test')
-
-        const aadUserSearchResult = FormComponent.inputLabel(
-          'A Stub - a.stub@test.co'
-        )
-        await expect(aadUserSearchResult).toExist()
-        await aadUserSearchResult.click()
-        await FormComponent.submitButton('Add').click()
-      })
-
-      it('Should be able to see the added user', async () => {
-        await onTheAdminPlatformTeamPage()
-
+      it('Should already contain the user added during user creation', async () => {
         await expect(AdminTeamPage.teamMembers()).toHaveText(
           new RegExp(mockUserName, 'g')
         )
       })
 
-      it('Clicking on the added user takes should go to user details page, showing the team', async () => {
+      it('Clicking on the added user should go to the user details page, showing the team', async () => {
         await LinkComponent.link('app-link', mockUserName).click()
+
         await onTheUsersPage()
+
         await expect(LinkComponent.link('app-link', 'Platform')).toExist()
       })
 
@@ -217,6 +200,7 @@ describe('Admin Users', () => {
         await expect(AdminTeamPage.teamMembers()).toHaveText(
           new RegExp(mockUserName, 'g')
         )
+
         await AdminTeamPage.removeButton(mockUserName).click()
       })
 
@@ -276,7 +260,7 @@ describe('Admin Users', () => {
         await FormComponent.submitButton('Delete user').click()
       })
 
-      it('Should be on the "Admin Users" list page', async () => {
+      it('Should be on the Admin Users list page', async () => {
         await onTheAdminUsersPage()
       })
 
@@ -292,7 +276,7 @@ describe('Admin Users', () => {
     })
 
     describe('When using testAsTenant permission to temporarily drop admin addPermissionToTeam', () => {
-      it('Should be able to select the "testAsTenant" permission and assign to admin user', async () => {
+      it('Should be able to select the testAsTenant permission and assign to admin user', async () => {
         await LoginStubPage.loginAsAdmin()
 
         await AdminPage.open()
@@ -317,7 +301,7 @@ describe('Admin Users', () => {
         await expect(PageHeadingComponent.caption('Error')).toExist()
       })
 
-      it('Should be able to see "Exit Test as Tenant Mode" link in the nav bar and check that admin only tabs dont show on tenant service page', async () => {
+      it('Should be able to see Exit Test as Tenant Mode link and check tenant service tabs', async () => {
         await expect(
           LinkComponent.link('nav-admin', 'Exit Test as Tenant Mode')
         ).toExist()
@@ -329,6 +313,7 @@ describe('Admin Users', () => {
         await allServicesTab.click()
 
         await LinkComponent.link('app-link', 'tenant-backend').click()
+
         await expect(TabsComponent.activeTab()).toHaveText('About')
         await expect(TabsComponent.tab('Automations')).not.toExist()
         await expect(TabsComponent.tab('Proxy')).toExist()
@@ -337,7 +322,7 @@ describe('Admin Users', () => {
         await expect(TabsComponent.tab('Terminal')).not.toExist()
       })
 
-      it('Should be able to see "Exit Test as Tenant Mode" link in the nav bar', async () => {
+      it('Should be able to exit Test as Tenant Mode', async () => {
         await LinkComponent.link(
           'nav-admin',
           'Exit Test as Tenant Mode'
@@ -346,14 +331,17 @@ describe('Admin Users', () => {
         await expect(LinkComponent.link('nav-admin', 'Admin')).toExist()
       })
 
-      it('Remove permission and see not listed on users page', async () => {
+      it('Remove permission and see it is not listed on users page', async () => {
         await LoginStubPage.loginAsAdmin()
         await AdminPage.open()
         await LinkComponent.link('app-subnav-link-users', 'Users').click()
         await onTheAdminUsersPage()
+
         await LinkComponent.link('app-entity-link', 'Admin User').click()
         await onTheUsersPage('Admin User')
+
         await expect(LinkComponent.link('app-link', 'externalTest')).toExist()
+
         await expect(
           LinkComponent.link('app-link', 'testAsTenant')
         ).not.toExist()

@@ -9,7 +9,7 @@ import PageHeadingComponent from 'components/page-heading.component.js'
 import EntityTableComponent from 'components/entity-table.component.js'
 import GovukTableComponent from 'components/govuk-table.component'
 
-async function addPermissionToTeam(permissionName, teamName) {
+export async function addPermissionToTeam(permissionName, teamName) {
   // Go to addPermissionToTeam
   await AdminPage.open()
   await SplitPaneComponent.subNavItem('permissions').click()
@@ -20,7 +20,10 @@ async function addPermissionToTeam(permissionName, teamName) {
 
   await FormComponent.inputLabel('Search for a').click()
   await browser.keys(teamName)
-  await FormComponent.inputLabel(teamName).click()
+
+  const teamNameResult = await FormComponent.inputLabel(teamName)
+  await teamNameResult.waitForExist({ timeout: oneMinute })
+  await teamNameResult.click()
 
   await FormComponent.submitButton('Add permission').click()
 
@@ -28,7 +31,11 @@ async function addPermissionToTeam(permissionName, teamName) {
   await expect(await PageHeadingComponent.caption('Permission')).toExist()
 }
 
-async function addPermissionToMember({ permissionName, memberName, teamName }) {
+export async function addPermissionToMember({
+  permissionName,
+  memberName,
+  teamName
+}) {
   // Go to addPermissionToTeam
   await AdminPage.open()
   await SplitPaneComponent.subNavItem('permissions').click()
@@ -62,7 +69,10 @@ async function addPermissionToMember({ permissionName, memberName, teamName }) {
   await expect(await PageHeadingComponent.caption('Permission')).toExist()
 }
 
-async function removeMemberFromPermission({ permissionName, memberName }) {
+export async function removeMemberFromPermission({
+  permissionName,
+  memberName
+}) {
   // Go to addPermissionToTeam
   await AdminPage.open()
   await SplitPaneComponent.subNavItem('permissions').click()
@@ -76,10 +86,4 @@ async function removeMemberFromPermission({ permissionName, memberName }) {
   }).click()
 
   await FormComponent.submitButton('Remove permission').click()
-}
-
-export {
-  addPermissionToTeam,
-  addPermissionToMember,
-  removeMemberFromPermission
 }
