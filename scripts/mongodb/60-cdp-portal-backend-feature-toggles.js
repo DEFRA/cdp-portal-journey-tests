@@ -53,3 +53,17 @@ db.featuretoggles.updateOne(
   },
   { upsert: true }
 )
+db.featuretoggles.updateOne(
+  {
+    _id: 'servicenow-auto-detection'
+  },
+  {
+    $setOnInsert: {
+      _id: 'servicenow-auto-detection',
+      name: 'Detect ServiceNow outages automatically',
+      url: 'not-used',
+      active: false
+    }
+  },
+  { upsert: true }
+)
