@@ -163,7 +163,7 @@ describe('Create microservice', () => {
       await ServicesPage.open()
 
       await expect(browser).toHaveTitle(
-        'My Services | Core Delivery Platform - Portal'
+        'Services | Core Delivery Platform - Portal'
       )
       await expect(await ServicesPage.navIsActive()).toBe(true)
       await expect(await PageHeadingComponent.title('Services')).toExist()
