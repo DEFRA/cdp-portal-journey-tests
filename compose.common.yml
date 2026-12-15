@@ -17,7 +17,7 @@ services:
   ################################################################################
   # Now using floci due to localstack licensing changes
   localstack:
-    image: floci/floci:2.2.0-compat
+    image: floci/floci:2.6.0-compat
     container_name: cdp-infra-localstack
     environment:
       - AWS_ENDPOINT_URL=http://localhost:4566

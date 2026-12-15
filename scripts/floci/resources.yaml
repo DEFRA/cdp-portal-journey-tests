@@ -52,10 +52,18 @@ Resources:
     Properties:
       QueueName: "secret_management_updates_lambda"
 
+  CdpClamavResultsQueueDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: cdp-clamav-results-dead-letter
+
   CdpClamavResultsQueue:
     Type: AWS::SQS::Queue
     Properties:
       QueueName: "cdp-clamav-results"
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt CdpClamavResultsQueueDeadLetterQueue.Arn
+        maxReceiveCount: 3
 
   CdpUploaderScanResultsCallbackQueue:
     Type: AWS::SQS::Queue
@@ -63,10 +71,18 @@ Resources:
       QueueName: "cdp-uploader-scan-results-callback.fifo"
       FifoQueue: true
 
+  MockClamavDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: mock-clamav-dead-letter
+
   MockClamavQueue:
     Type: AWS::SQS::Queue
     Properties:
-      QueueName: "mock-clamav"
+      QueueName: mock-clamav
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt MockClamavDeadLetterQueue.Arn
+        maxReceiveCount: 3
 
   CdpUploaderDownloadRequestsQueue:
     Type: AWS::SQS::Queue
@@ -209,7 +225,7 @@ Resources:
       NotificationConfiguration:
         QueueConfigurations:
           - Event: "s3:ObjectCreated:*"
-            Queue: !GetAtt MockClamAVQueue.Arn
+            Queue: !GetAtt MockClamavQueue.Arn
 
   CdpExampleNodeFrontendBucket:
     Type: AWS::S3::Bucket
@@ -236,11 +252,34 @@ Resources:
     Properties:
       BucketName: "cdp-infra-dev-test-results"
 
+  # For cdp-uploader
+  MyBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: "my-bucket"
+
   # --- DynamoDB ---
   SessionTable:
     Type: AWS::DynamoDB::Table
     Properties:
       TableName: "cdp-portal-frontend-session"
+      AttributeDefinitions:
+        - AttributeName: "id"
+          AttributeType: "S"
+      KeySchema:
+        - AttributeName: "id"
+          KeyType: "HASH"
+      ProvisionedThroughput:
+        ReadCapacityUnits: 1
+        WriteCapacityUnits: 1
+      TimeToLiveSpecification:
+        AttributeName: "expiresAt"
+        Enabled: true
+
+  CdpUploaderSessionTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: "cdp-uploader-session"
       AttributeDefinitions:
         - AttributeName: "id"
           AttributeType: "S"
