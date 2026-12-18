@@ -6,6 +6,17 @@ const users = [
     name: 'Admin User',
     email: 'admin.user@oidc.mock',
     github: 'adminuser',
+    externalAccounts: {
+      entra: {
+        exists: true,
+        checkedAt: new Date('2024-11-13T09:15:00.028Z')
+      },
+      github: {
+        username: 'adminuser',
+        orgMember: true,
+        checkedAt: new Date('2024-11-13T09:15:00.028Z')
+      }
+    },
     createdAt: new Date('2023-10-26T12:51:00.028Z'),
     updatedAt: new Date('2023-10-26T12:51:00.028Z'),
     lastActive: new Date('2024-11-13T09:15:00.028Z')
@@ -15,6 +26,17 @@ const users = [
     name: 'Non-Admin User',
     email: 'non-admin.user@oidc.mock',
     github: 'nonadminuser',
+    externalAccounts: {
+      entra: {
+        exists: true,
+        checkedAt: new Date('2024-11-13T09:15:00.028Z')
+      },
+      github: {
+        username: 'nonadminuser',
+        orgMember: true,
+        checkedAt: new Date('2024-11-13T09:15:00.028Z')
+      }
+    },
     createdAt: new Date('2024-11-11T13:51:00.028Z'),
     updatedAt: new Date('2024-11-12T13:24:00.028Z'),
     lastActive: new Date('2024-11-12T13:24:00.028Z')
