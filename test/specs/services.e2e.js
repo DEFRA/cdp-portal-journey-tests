@@ -12,7 +12,11 @@ import ServicesPage from 'page-objects/services.page'
 import TabsComponent from 'components/tabs.component.js'
 import ApplyChangelog from 'page-objects/apply-changelog.page.js'
 import { createMicroService } from 'helpers/create-micro-service.js'
-import { addPermissionToTeam } from 'helpers/permissions.js'
+import {
+  addPermissionToTeam,
+  removePermissionFromTeam
+} from 'helpers/permissions.js'
+
 const adminService = 'cdp-portal-frontend'
 const adminServiceVersion = '0.172.0'
 const postgresService = 'cdp-postgres-service'
@@ -204,11 +208,16 @@ describe('Postgres service page', () => {
   const postgresArtifactVersion = '0.100.0'
 
   describe('Logged in as "admin" with "restrictedTechPostgres" permission', () => {
-    before(async () => {
-      const permissionName = 'restrictedTechPostgres'
+    const permissionName = 'restrictedTechPostgres'
+    const teamName = 'Platform'
 
+    before(async () => {
       await LoginStubPage.loginAsAdmin()
-      await addPermissionToTeam(permissionName, 'Platform')
+      await addPermissionToTeam(permissionName, teamName)
+    })
+
+    after(async () => {
+      await removePermissionFromTeam(permissionName, teamName)
     })
 
     it("Should be on the 'Services' list page", async () => {
