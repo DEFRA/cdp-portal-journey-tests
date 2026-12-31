@@ -8,6 +8,7 @@ import LinkComponent from 'components/link.component.js'
 import PageHeadingComponent from 'components/page-heading.component.js'
 import EntityTableComponent from 'components/entity-table.component.js'
 import GovukTableComponent from 'components/govuk-table.component'
+import TaskListComponent from 'components/task-list.component.js'
 
 export async function addPermissionToTeam(permissionName, teamName) {
   // Go to addPermissionToTeam
@@ -86,4 +87,17 @@ export async function removeMemberFromPermission({
   }).click()
 
   await FormComponent.submitButton('Remove permission').click()
+}
+
+export async function removePermissionFromTeam(permissionName, teamName) {
+  await AdminPage.open()
+  await SplitPaneComponent.subNavItem('permissions').click()
+  await EntityTableComponent.entityLink(permissionName).click()
+
+  await TaskListComponent.linkInItem(teamName, 'Remove').click()
+
+  await FormComponent.submitButton('Remove permission').click()
+
+  await expect(await PageHeadingComponent.title(permissionName)).toExist()
+  await expect(await PageHeadingComponent.caption('Permission')).toExist()
 }
